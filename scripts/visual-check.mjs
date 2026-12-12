@@ -1,0 +1,106 @@
+// Local design QA using installed Chrome and the DevTools protocol. No npm packages.
+import { spawn } from 'node:child_process';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve, sep } from 'node:path';
+
+const chrome = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+const fileMode = process.argv.includes('--file');
+const origin = fileMode ? new URL('../index.html', import.meta.url).href : 'http://127.0.0.1:8000';
+const expectedLinks = {
+  appbarber: (await readFile(new URL('../Documents/Links/link direcionamento para site appbarber.txt', import.meta.url), 'utf8')).trim(),
+  play: (await readFile(new URL('../Documents/Links/link direcionamento para playstore appbarber.txt', import.meta.url), 'utf8')).trim(),
+  apple: (await readFile(new URL('../Documents/Links/link direcionamento para apple store appbarber.txt', import.meta.url), 'utf8')).trim(),
+};
+const profile = await mkdtemp(join(tmpdir(), 'maresias-visual-check-'));
+const browser = spawn(chrome, [
+  '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
+  '--disable-extensions', `--user-data-dir=${profile}`, '--remote-debugging-port=0',
+  'about:blank',
+], { windowsHide: true, stdio: 'ignore' });
+
+async function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+async function port() {
+  for (let i = 0; i < 80; i++) {
+    try { return Number((await readFile(join(profile, 'DevToolsActivePort'), 'utf8')).split('\n')[0]); }
+    catch { await sleep(100); }
+  }
+  throw new Error('Chrome did not start a debugging port');
+}
+
+let socket;
+let pending = new Map();
+let nextId = 1;
+
+function send(method, params = {}) {
+  const id = nextId++;
+  return new Promise((resolve, reject) => {
+    pending.set(id, { resolve, reject });
+    socket.send(JSON.stringify({ id, method, params }));
+  });
+}
+
+async function evaluate(expression) {
+  const result = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+  if (result.exceptionDetails) throw new Error(result.exceptionDetails.text);
+  return result.result.value;
+}
+
+try {
+  const debugPort = await port();
+  const targets = await (await fetch(`http://127.0.0.1:${debugPort}/json/list`)).json();
+  const target = targets.find(item => item.type === 'page');
+  socket = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((resolve, reject) => {
+    socket.addEventListener('open', resolve, { once: true });
+    socket.addEventListener('error', reject, { once: true });
+  });
+  socket.addEventListener('message', event => {
+    const message = JSON.parse(event.data);
+    if (!message.id || !pending.has(message.id)) return;
+    const task = pending.get(message.id);
+    pending.delete(message.id);
+    if (message.error) task.reject(new Error(message.error.message));
+    else task.resolve(message.result);
+  });
+  await send('Page.enable');
+  await send('Runtime.enable');
+
+  for (const width of [360, 390, 768, 1440]) {
+    await send('Emulation.setDeviceMetricsOverride', { width, height: 6500, deviceScaleFactor: 1, mobile: width < 700 });
+    await send('Page.navigate', { url: origin });
+    for (let i = 0; i < 120; i++) {
+      const ready = await evaluate(`document.readyState === 'complete' && !document.querySelector('img[data-src]') && Array.from(document.images).every(image => image.complete && image.naturalWidth > 0)`);
+      if (ready) break;
+      await sleep(100);
+    }
+    const metrics = await evaluate(`({viewport:innerWidth, scrollWidth:document.documentElement.scrollWidth, contentHeight:Math.ceil(document.querySelector('footer').getBoundingClientRect().bottom+scrollY), enhanced:!!window.MaresiasLinks, services:document.querySelectorAll('.service-card').length, team:document.querySelectorAll('.team-card').length, gallery:document.querySelectorAll('.gallery-card').length, teamImage:{width:Math.round(document.querySelector('.team-card img').getBoundingClientRect().width),height:Math.round(document.querySelector('.team-card img').getBoundingClientRect().height)}, galleryImage:{width:Math.round(document.querySelector('.gallery-card img').getBoundingClientRect().width),height:Math.round(document.querySelector('.gallery-card img').getBoundingClientRect().height)}, images:[...document.images].filter(image=>!image.complete||image.naturalWidth===0).map(image=>image.src||image.dataset.src), links:[...document.querySelectorAll('a[data-link]')].every(a=>a.target==='_blank'&&a.rel.includes('noopener')&&a.rel.includes('noreferrer')&&a.href.startsWith('https://'))})`);
+    const destinations = await evaluate(`[...document.querySelectorAll('a[data-link]')].map(a=>({channel:a.dataset.link,href:a.href}))`);
+    for (const destination of destinations) {
+      if (expectedLinks[destination.channel] && destination.href !== expectedLinks[destination.channel]) {
+        throw new Error(`Incorrect ${destination.channel} URL: ${destination.href}`);
+      }
+    }
+    metrics.linksMatchFiles = true;
+    console.log(JSON.stringify({ requestedWidth: width, ...metrics }));
+    if (width === 390 || width === 1440) {
+      await send('Emulation.setDeviceMetricsOverride', { width, height: metrics.contentHeight, deviceScaleFactor: 1, mobile: width < 700 });
+      await sleep(300);
+      const screenshot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
+      await writeFile(`preview-${width}.png`, Buffer.from(screenshot.data, 'base64'));
+    }
+  }
+  if (await evaluate('!!window.MaresiasLinks')) {
+    const map = await evaluate(`(() => { document.querySelector('#load-map').click(); const frame = document.querySelector('#map-panel iframe'); return {created:!!frame, source:frame?.src, sandbox:frame?.getAttribute('sandbox'), title:frame?.title}; })()`);
+    console.log(JSON.stringify({ map }));
+  }
+} finally {
+  socket?.close();
+  browser.kill();
+  const tempRoot = resolve(tmpdir()) + sep;
+  const resolved = resolve(profile);
+  if (!resolved.startsWith(tempRoot) || !resolved.split(sep).at(-1).startsWith('maresias-visual-check-')) {
+    throw new Error('Refusing to remove an unexpected Chrome profile');
+  }
+  await rm(resolved, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+}
