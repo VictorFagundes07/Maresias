@@ -6,6 +6,8 @@ const approvedHosts = Object.freeze({
   play: new Set(['play.google.com']),
   apple: new Set(['apps.apple.com']),
   whatsapp: new Set(['wa.me']),
+  instagram: new Set(['www.instagram.com']),
+  facebook: new Set(['www.facebook.com']),
   route: new Set(['www.google.com']),
 });
 
@@ -21,6 +23,8 @@ function buildLinks() {
   const appbarber = officialUrl(business.bookingUrl, 'appbarber');
   const play = officialUrl(business.playUrl, 'play');
   const apple = officialUrl(business.appleUrl, 'apple');
+  const instagram = officialUrl(business.instagramUrl, 'instagram');
+  const facebook = officialUrl(business.facebookUrl, 'facebook');
 
   if (!/^55\d{10,11}$/.test(business.whatsapp)) {
     throw new Error('Número de WhatsApp inválido');
@@ -32,7 +36,7 @@ function buildLinks() {
   route.searchParams.set('api', '1');
   route.searchParams.set('destination', business.address);
 
-  return Object.freeze({ appbarber, play, apple, whatsapp, route });
+  return Object.freeze({ appbarber, play, apple, whatsapp, instagram, facebook, route });
 }
 
 function applyLinks(links) {

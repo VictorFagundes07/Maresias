@@ -86,7 +86,7 @@ function observeNavigation() {
       else visible.delete(entry.target.id);
     }
     const current = [...visible.entries()].sort((a, b) => b[1] - a[1])[0]?.[0];
-    const active = current === 'contato' ? 'agendar' : current;
+    const active = current;
     nav.forEach(link => {
       if (link.dataset.nav === active) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');

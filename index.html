@@ -41,6 +41,7 @@
           <a href="#equipe" data-nav="equipe">Equipe</a>
           <a href="#espaco" data-nav="espaco">Nosso espaço</a>
           <a href="#agendar" data-nav="agendar">Agendar</a>
+          <a href="#contato" data-nav="contato">Contato</a>
         </nav>
         <a class="button button-gold header-cta" data-link="appbarber" href="https://sites.appbarber.com.br/maresiasbarbearia" target="_blank" rel="noopener noreferrer">Agendar horário</a>
       </div>
@@ -53,7 +54,7 @@
             <h1 id="hero-title">Seu estilo.<br />Sua pausa.<br /><em>Sua Maresias.</em></h1>
             <p class="hero-copy">Corte de cabelo, barba e acabamento. Escolha seu barbeiro e agende pelo AppBarber.</p>
             <div class="hero-actions">
-              <a class="button button-gold hero-cta" data-link="appbarber" href="https://sites.appbarber.com.br/maresiasbarbearia" target="_blank" rel="noopener noreferrer">Agendar horário <span aria-hidden="true">↗</span></a>
+              <a class="button button-gold hero-cta" href="#agendar">Agendar horário <span aria-hidden="true">↗</span></a>
               <a class="text-link" href="#espaco">Conheça o espaço <span aria-hidden="true">↗</span></a>
             </div>
           </div>
@@ -67,13 +68,59 @@
 
       <section class="services section-pad" id="servicos" aria-labelledby="services-title">
         <div class="shell">
-          <div class="section-heading"><div><p class="eyebrow">01 / Do seu jeito</p><h2 id="services-title">O detalhe faz<br /><em>a diferença.</em></h2></div><p>Do corte ao acabamento, encontre o cuidado que combina com você.</p></div>
+          <div class="section-heading"><div><p class="eyebrow">Do seu jeito</p><h2 id="services-title">O detalhe faz<br /><em>a diferença.</em></h2></div><p>Do corte ao acabamento, encontre o cuidado que combina com você. Agende com facilidade pelo AppBarber.</p></div>
           <div class="services-grid" id="services-grid">
-            <article class="service-card"><h3>Corte de cabelo</h3><p>Valor sob consulta</p></article>
-            <article class="service-card"><h3>Barba</h3><p>Valor sob consulta</p></article>
-            <article class="service-card"><h3>Corte + barba</h3><p>Valor sob consulta</p></article>
-            <article class="service-card"><h3>Sobrancelha</h3><p>Valor sob consulta</p></article>
-            <article class="service-card"><h3>Acabamento</h3><p>Valor sob consulta</p></article>
+            <article class="service-card">
+              <div class="service-image-frame">
+                <img class="service-image" src="./assets/images/servico-corte.webp" width="600" height="400" alt="Corte de cabelo com tesoura e pente" loading="lazy" decoding="async" />
+              </div>
+              <div class="service-card-content">
+                <span class="service-category">01 · CORTE DE CABELO</span>
+                <h3>Corte de Cabelo</h3>
+                <p>Corte clássico ou moderno, degradê impecável e lavagem.</p>
+              </div>
+            </article>
+            <article class="service-card">
+              <div class="service-image-frame">
+                <img class="service-image" src="./assets/images/servico-barba.webp" width="600" height="400" alt="Barba sendo alinhada com navalha" loading="lazy" decoding="async" />
+              </div>
+              <div class="service-card-content">
+                <span class="service-category">02 · BARBA COMPLETA</span>
+                <h3>Barba Completa</h3>
+                <p>Alinhamento, toalha quente, hidratação e navalha.</p>
+              </div>
+            </article>
+            <article class="service-card service-card-featured">
+              <span class="service-badge">Mais procurado</span>
+              <div class="service-image-frame">
+                <img class="service-image" src="./assets/images/servico-corte-barba.webp" width="600" height="400" alt="Barbeiro realizando um corte de cabelo" loading="lazy" decoding="async" />
+              </div>
+              <div class="service-card-content">
+                <span class="service-category">03 · CORTE + BARBA</span>
+                <h3>Corte + Barba</h3>
+                <p>O combo completo: cabelo e barba com atendimento premium.</p>
+              </div>
+            </article>
+            <article class="service-card">
+              <div class="service-image-frame">
+                <img class="service-image" src="./assets/images/servico-sobrancelha.webp" width="600" height="400" alt="Acabamento da sobrancelha com navalha" loading="lazy" decoding="async" />
+              </div>
+              <div class="service-card-content">
+                <span class="service-category">04 · SOBRANCELHA</span>
+                <h3>Sobrancelha</h3>
+                <p>Alinhamento preciso na navalha ou pinça, harmonizando o rosto.</p>
+              </div>
+            </article>
+            <article class="service-card">
+              <div class="service-image-frame">
+                <img class="service-image" src="./assets/images/servico-acabamento.webp" width="600" height="400" alt="Acabamento do contorno do cabelo com máquina" loading="lazy" decoding="async" />
+              </div>
+              <div class="service-card-content">
+                <span class="service-category">05 · ACABAMENTO</span>
+                <h3>Acabamento / Pezinho</h3>
+                <p>Manutenção rápida de contornos e pezinho para manter o visual em dia.</p>
+              </div>
+            </article>
           </div>
           <div class="services-action"><a class="button button-gold" data-link="appbarber" href="https://sites.appbarber.com.br/maresiasbarbearia" target="_blank" rel="noopener noreferrer">Ver horários no AppBarber</a></div>
         </div>
@@ -82,7 +129,7 @@
       <section class="team section-pad" id="equipe" aria-labelledby="team-title">
         <div class="shell">
           <div class="team-heading">
-            <div><p class="eyebrow">02 / Quem cuida de você</p><h2 id="team-title">Seu estilo,<br /><em>em boas mãos.</em></h2></div><p>Conheça a equipe e escolha seu profissional na hora de agendar.</p>
+            <div><p class="eyebrow">Quem cuida de você</p><h2 id="team-title">Seu estilo,<br /><em>em boas mãos.</em></h2></div><p>Conheça a equipe e escolha seu profissional na hora de agendar.</p>
           </div>
           <div class="team-grid" id="team-grid">
             <article class="team-card">
@@ -125,7 +172,7 @@
             <img src="./assets/images/interior2.webp" width="1152" height="864" alt="" loading="lazy" decoding="async" />
             <div class="space-overlay"></div>
             <div class="space-intro">
-              <p class="eyebrow">03 / Nosso espaço</p>
+              <p class="eyebrow">Nosso espaço</p>
               <h2 id="space-title">Um espaço para<br />se sentir bem.</h2>
               <p>Conforto, cuidado e um ambiente que convida você a voltar.</p>
             </div>
@@ -144,7 +191,7 @@
 
       <section class="booking section-pad" id="agendar" aria-labelledby="booking-title" tabindex="-1">
         <div class="shell">
-          <p class="eyebrow">04 / Reserve sua pausa</p>
+          <p class="eyebrow">Reserve sua pausa</p>
           <h2 id="booking-title">Como agendar<br />do seu jeito.</h2>
           <p class="section-copy">Escolha o serviço, o barbeiro e o horário pelo site ou pelo aplicativo.</p>
           <ol class="booking-steps">
@@ -192,7 +239,7 @@
         </div>
       </section>
 
-      <section class="contact" id="contato" aria-labelledby="contact-title">
+      <section class="contact" id="contato" aria-labelledby="contact-title" tabindex="-1">
         <div class="contact-card shell">
           <img src="./assets/images/exterior.webp" width="750" height="1000" alt="" class="contact-wallpaper" loading="lazy" decoding="async" />
           <div class="contact-overlay"></div>
@@ -206,6 +253,18 @@
                 <span>Falar pelo WhatsApp</span>
                 <span class="button-cue" aria-hidden="true">↗</span>
               </a>
+              <div class="contact-social-links">
+                <a class="button button-secondary button-channel" data-link="instagram" href="https://www.instagram.com/maresiasbarbearia/" target="_blank" rel="noopener noreferrer" aria-label="Nos siga no Instagram">
+                  <img src="./assets/icons/instagram.webp" width="25" height="25" alt="" loading="lazy" />
+                  <span>Nos siga</span>
+                  <span class="button-cue" aria-hidden="true">↗</span>
+                </a>
+                <a class="button button-secondary button-channel" data-link="facebook" href="https://www.facebook.com/maresiasbarbearia/" target="_blank" rel="noopener noreferrer" aria-label="Nos acompanhe no Facebook">
+                  <img src="./assets/icons/facebook.webp" width="25" height="25" alt="" loading="lazy" />
+                  <span>Nos acompanhe</span>
+                  <span class="button-cue" aria-hidden="true">↗</span>
+                </a>
+              </div>
               <address>Av. Líbero de Almeida Silvares, 2448<br />Fernandópolis, SP</address>
               <p class="availability">Horários e valores: consulte no AppBarber.</p>
             </div>
