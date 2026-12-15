@@ -108,7 +108,13 @@ function setUpMap() {
     iframe.loading = 'lazy';
     iframe.referrerPolicy = 'strict-origin-when-cross-origin';
     iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups');
-    document.querySelector('#map-panel').replaceChildren(iframe);
+    const panel = document.querySelector('#map-panel');
+    const route = panel.querySelector('[data-link="route"]');
+    panel.replaceChildren(iframe);
+    if (route) {
+      route.classList.add('map-route');
+      panel.append(route);
+    }
   }, { once: true });
 }
 
