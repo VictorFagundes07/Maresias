@@ -93,10 +93,21 @@ try {
       await writeFile(`preview-${width}.png`, Buffer.from(screenshot.data, 'base64'));
     }
   }
-  if (await evaluate('!!window.MaresiasLinks')) {
-    const map = await evaluate(`(() => { document.querySelector('#load-map').click(); const frame = document.querySelector('#map-panel iframe'); return {created:!!frame, source:frame?.src, sandbox:frame?.getAttribute('sandbox'), title:frame?.title}; })()`);
-    console.log(JSON.stringify({ map }));
+  const map = await evaluate(`(() => {
+    const panel = document.querySelector('.map-panel');
+    const search = new URL(panel.querySelector('[data-link="map"]').href);
+    const route = new URL(panel.querySelector('[data-link="route"]').href);
+    const image = panel.querySelector('.map-image');
+    return {
+      imageLoaded: image.naturalWidth > 0,
+      search: search.origin === 'https://www.google.com' && search.pathname === '/maps/search/' && search.searchParams.get('api') === '1' && !!search.searchParams.get('query'),
+      route: route.origin === 'https://www.google.com' && route.pathname === '/maps/dir/' && route.searchParams.get('api') === '1' && !!route.searchParams.get('destination'),
+    };
+  })()`);
+  if (!Object.values(map).every(Boolean)) {
+    throw new Error(`Prévia ou links do mapa inválidos: ${JSON.stringify(map)}`);
   }
+  console.log(JSON.stringify({ map }));
 } finally {
   socket?.close();
   browser.kill();

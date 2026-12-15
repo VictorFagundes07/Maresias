@@ -11,9 +11,10 @@ Landing page estática em PT-BR baseada no protótipo **V6 Costa contínua** e n
 - `index.html`: conteúdo e links reais disponíveis mesmo sem JavaScript. Os URLs do AppBarber e das lojas correspondem aos três arquivos em `Documents/Links`.
 - `src/config.js`: dados da barbearia, serviços, equipe, galeria e URLs oficiais.
 - `src/links.js`: validação dos destinos externos, com `noopener noreferrer`.
-- `src/main.js`: sincronização dos cards com os dados, navegação ativa e mapa carregado após o clique.
+- `src/main.js`: sincronização dos cards com os dados, carrossel e navegação ativa.
 - `styles.css`: tokens visuais, layout contínuo e regras responsivas.
 - `assets/images`: 10 fotos fornecidas, convertidas para WebP por `scripts/optimize_images.py` (requer Pillow).
+- `assets/images/mapa-maresias.webp`: prévia estática com cartografia do [OpenStreetMap](https://www.openstreetmap.org/copyright). Os botões de localização e rota abrem o Google Maps.
 - `assets/icons`: os três ícones originais adicionados ao Figma.
 - `assets/fonts`: Cinzel e Inter hospedadas localmente, com licenças OFL.
 - `_headers` e `vercel.json`: cabeçalhos de segurança para hospedagem estática compatível.

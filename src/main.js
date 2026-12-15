@@ -1,5 +1,5 @@
 (() => {
-const { business, services, team, gallery } = window.Maresias;
+const { services, team, gallery } = window.Maresias;
 const { applyLinks, buildLinks } = window.MaresiasLinks;
 
 function hydrateContent() {
@@ -23,7 +23,124 @@ function hydrateContent() {
     const image = card.querySelector('img');
     image.src = item.image;
     image.alt = item.alt;
-    card.querySelector('figcaption').textContent = item.name;
+  });
+}
+
+function setUpGallery() {
+  const viewport = document.getElementById('space-photos');
+  const section = viewport.closest('section');
+  const originals = [...viewport.children];
+  const previous = section.querySelector('.gallery-prev');
+  const next = section.querySelector('.gallery-next');
+  const pagination = section.querySelector('.gallery-pagination');
+  const buttons = [...pagination.querySelectorAll('button')];
+  const status = section.querySelector('.gallery-status');
+  const count = originals.length;
+  const previewCount = 2;
+
+  function clonePreview(card) {
+    const clone = card.cloneNode(true);
+    clone.setAttribute('aria-hidden', 'true');
+    return clone;
+  }
+
+  // Keep a side preview visible when a slide crosses either end of the loop.
+  viewport.prepend(...originals.slice(-previewCount).map(clonePreview));
+  viewport.append(...originals.slice(0, previewCount).map(clonePreview));
+  const slides = [...viewport.children];
+  const indexOf = position => (position - previewCount + count) % count;
+  let activeIndex = -1;
+  let announcedIndex = 0;
+  let settleTimer;
+  let viewportWidth = viewport.clientWidth;
+
+  function leftFor(position) {
+    const slide = slides[position];
+    return slide.offsetLeft - (viewport.clientWidth - slide.offsetWidth) / 2;
+  }
+
+  function nearestPosition() {
+    const gap = slides[1].offsetLeft - slides[0].offsetLeft;
+    const position = Math.round((viewport.scrollLeft - leftFor(0)) / gap);
+    return Math.max(0, Math.min(position, slides.length - 1));
+  }
+
+  function showActive(index) {
+    if (index === activeIndex) return;
+    activeIndex = index;
+    slides.forEach((slide, position) => slide.classList.toggle('is-active', indexOf(position) === index));
+    buttons.forEach((button, position) => {
+      if (position === index) button.setAttribute('aria-current', 'true');
+      else button.removeAttribute('aria-current');
+    });
+  }
+
+  function scrollToSlide(position, behavior = 'auto') {
+    viewport.scrollTo({ left: leftFor(position), behavior });
+  }
+
+  function keepSlideOnResize() {
+    const width = viewport.clientWidth;
+    if (width === viewportWidth) return false;
+    viewportWidth = width;
+    scrollToSlide(activeIndex + previewCount, 'instant');
+    return true;
+  }
+
+  function settle() {
+    clearTimeout(settleTimer);
+    if (keepSlideOnResize()) return;
+    const position = nearestPosition();
+    if (Math.abs(viewport.scrollLeft - leftFor(position)) > 2) return;
+    const index = indexOf(position);
+    const originalPosition = index + previewCount;
+    if (position !== originalPosition) scrollToSlide(originalPosition, 'instant');
+    showActive(index);
+    if (index === announcedIndex) return;
+    announcedIndex = index;
+    status.textContent = `Foto ${index + 1} de ${count}: ${originals[index].querySelector('img').alt}`;
+  }
+
+  function move(distance, position = nearestPosition()) {
+    if (!distance) return;
+    if (!slides[position + distance]) {
+      position = indexOf(position) + previewCount;
+      scrollToSlide(position, 'instant');
+    }
+    scrollToSlide(position + distance);
+  }
+
+  showActive(0);
+  scrollToSlide(previewCount, 'instant');
+  viewport.classList.add('is-enhanced');
+  previous.hidden = false;
+  next.hidden = false;
+  pagination.hidden = false;
+
+  const resizeObserver = new ResizeObserver(keepSlideOnResize);
+  resizeObserver.observe(viewport);
+  viewport.addEventListener('scroll', () => {
+    if (keepSlideOnResize()) return;
+    showActive(indexOf(nearestPosition()));
+    clearTimeout(settleTimer);
+    settleTimer = setTimeout(settle, 150);
+  }, { passive: true });
+  viewport.addEventListener('scrollend', settle);
+
+  previous.addEventListener('click', () => move(-1));
+  next.addEventListener('click', () => move(1));
+  buttons.forEach((button, index) => {
+    button.addEventListener('click', () => {
+      const position = nearestPosition();
+      const forward = (index - indexOf(position) + count) % count;
+      move(forward > count / 2 ? forward - count : forward, position);
+    });
+  });
+  section.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    event.preventDefault();
+    move(event.key === 'ArrowRight' ? 1 : -1);
   });
 }
 
@@ -95,33 +212,10 @@ function observeNavigation() {
   sections.forEach(id => observer.observe(document.getElementById(id)));
 }
 
-function setUpMap() {
-  const link = document.querySelector('#load-map');
-  link.addEventListener('click', event => {
-    event.preventDefault();
-    const mapUrl = new URL('https://www.google.com/maps');
-    mapUrl.searchParams.set('q', business.address);
-    mapUrl.searchParams.set('output', 'embed');
-    const iframe = document.createElement('iframe');
-    iframe.src = mapUrl.toString();
-    iframe.title = 'Mapa da Maresias Barbearia em Fernandópolis';
-    iframe.loading = 'lazy';
-    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
-    iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups');
-    const panel = document.querySelector('#map-panel');
-    const route = panel.querySelector('[data-link="route"]');
-    panel.replaceChildren(iframe);
-    if (route) {
-      route.classList.add('map-route');
-      panel.append(route);
-    }
-  }, { once: true });
-}
-
 hydrateContent();
+setUpGallery();
 setUpMobileNavigation();
 applyLinks(buildLinks());
 observeNavigation();
-setUpMap();
 document.querySelector('#year').textContent = new Date().getFullYear();
 })();

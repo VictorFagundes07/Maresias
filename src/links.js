@@ -8,6 +8,7 @@ const approvedHosts = Object.freeze({
   whatsapp: new Set(['wa.me']),
   instagram: new Set(['www.instagram.com']),
   facebook: new Set(['www.facebook.com']),
+  map: new Set(['www.google.com']),
   route: new Set(['www.google.com']),
 });
 
@@ -32,11 +33,15 @@ function buildLinks() {
   const whatsapp = officialUrl(`https://wa.me/${business.whatsapp}`, 'whatsapp');
   whatsapp.searchParams.set('text', 'Olá! Vim pelo site da Maresias Barbearia e gostaria de tirar uma dúvida.');
 
+  const map = officialUrl('https://www.google.com/maps/search/', 'map');
+  map.searchParams.set('api', '1');
+  map.searchParams.set('query', `${business.name}, ${business.address}`);
+
   const route = officialUrl('https://www.google.com/maps/dir/', 'route');
   route.searchParams.set('api', '1');
   route.searchParams.set('destination', business.address);
 
-  return Object.freeze({ appbarber, play, apple, whatsapp, instagram, facebook, route });
+  return Object.freeze({ appbarber, play, apple, whatsapp, instagram, facebook, map, route });
 }
 
 function applyLinks(links) {
