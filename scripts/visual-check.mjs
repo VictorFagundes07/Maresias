@@ -4,7 +4,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve, sep } from 'node:path';
 
-const chrome = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
+const chrome = process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const fileMode = process.argv.includes('--file');
 const origin = fileMode ? new URL('../index.html', import.meta.url).href : 'http://127.0.0.1:8000';
 const expectedLinks = {
@@ -35,7 +35,8 @@ let nextId = 1;
 function send(method, params = {}) {
   const id = nextId++;
   return new Promise((resolve, reject) => {
-    pending.set(id, { resolve, reject });
+    const timeout = setTimeout(() => { pending.delete(id); reject(new Error(`DevTools timeout: ${method}`)); }, 15000);
+    pending.set(id, { resolve: value => { clearTimeout(timeout); resolve(value); }, reject: error => { clearTimeout(timeout); reject(error); } });
     socket.send(JSON.stringify({ id, method, params }));
   });
 }
@@ -66,14 +67,15 @@ try {
   await send('Page.enable');
   await send('Runtime.enable');
 
-  for (const width of [360, 390, 768, 1440]) {
-    await send('Emulation.setDeviceMetricsOverride', { width, height: 6500, deviceScaleFactor: 1, mobile: width < 700 });
+  for (const [width, height] of [[320,568],[360,800],[390,844],[700,900],[701,900],[768,1024],[1024,768],[1100,800],[1101,800],[1440,900],[1920,1080]]) {
+    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width <= 700 });
     await send('Page.navigate', { url: origin });
     for (let i = 0; i < 120; i++) {
-      const ready = await evaluate(`document.readyState === 'complete' && !document.querySelector('img[data-src]') && Array.from(document.images).every(image => image.complete && image.naturalWidth > 0)`);
+      const ready = await evaluate(`document.readyState === 'complete'`);
       if (ready) break;
       await sleep(100);
     }
+    await evaluate(`(async () => { document.querySelectorAll('img[loading="lazy"]').forEach(img => img.loading = 'eager'); await document.fonts.ready; await Promise.all([...document.images].map(img => img.decode().catch(() => {}))); })()`);
     const metrics = await evaluate(`({viewport:innerWidth, scrollWidth:document.documentElement.scrollWidth, contentHeight:Math.ceil(document.querySelector('footer').getBoundingClientRect().bottom+scrollY), enhanced:!!window.MaresiasLinks, services:document.querySelectorAll('.service-card').length, team:document.querySelectorAll('.team-card').length, gallery:document.querySelectorAll('.gallery-card').length, teamImage:{width:Math.round(document.querySelector('.team-card img').getBoundingClientRect().width),height:Math.round(document.querySelector('.team-card img').getBoundingClientRect().height)}, galleryImage:{width:Math.round(document.querySelector('.gallery-card img').getBoundingClientRect().width),height:Math.round(document.querySelector('.gallery-card img').getBoundingClientRect().height)}, images:[...document.images].filter(image=>!image.complete||image.naturalWidth===0).map(image=>image.src||image.dataset.src), links:[...document.querySelectorAll('a[data-link]')].every(a=>a.target==='_blank'&&a.rel.includes('noopener')&&a.rel.includes('noreferrer')&&a.href.startsWith('https://'))})`);
     const destinations = await evaluate(`[...document.querySelectorAll('a[data-link]')].map(a=>({channel:a.dataset.link,href:a.href}))`);
     for (const destination of destinations) {
@@ -83,10 +85,11 @@ try {
     }
     metrics.linksMatchFiles = true;
     console.log(JSON.stringify({ requestedWidth: width, ...metrics }));
+    if (metrics.scrollWidth > metrics.viewport) throw new Error(`Overflow horizontal em ${width}px`);
+    if (metrics.images.length) throw new Error(`Imagens não carregadas em ${width}px: ${metrics.images.join(', ')}`);
     if (width === 390 || width === 1440) {
-      await send('Emulation.setDeviceMetricsOverride', { width, height: metrics.contentHeight, deviceScaleFactor: 1, mobile: width < 700 });
-      await sleep(300);
-      const screenshot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
+      const layout = await send('Page.getLayoutMetrics');
+      const screenshot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x:0, y:0, width, height:Math.ceil(layout.cssContentSize.height), scale:1 } });
       await writeFile(`preview-${width}.png`, Buffer.from(screenshot.data, 'base64'));
     }
   }
