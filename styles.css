@@ -1708,6 +1708,17 @@ section[id] {
   }
 }
 
+@media screen and (prefers-reduced-motion:no-preference) {
+  [data-reveal].reveal-pending:not(:focus-within) {
+    opacity:0;
+    translate:0 24px;
+  }
+  [data-reveal].reveal-visible:not(:focus-within) {
+    transition:opacity .7s ease,translate .7s cubic-bezier(.22,1,.36,1);
+    transition-delay:var(--reveal-delay,0ms);
+  }
+}
+
 @media(prefers-reduced-motion:reduce) {
   html {
     scroll-behavior:auto;

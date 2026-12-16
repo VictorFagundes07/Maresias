@@ -212,10 +212,39 @@ function observeNavigation() {
   sections.forEach(id => observer.observe(document.getElementById(id)));
 }
 
+function setUpScrollReveal() {
+  if (!('IntersectionObserver' in window) || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
+
+  const observer = new IntersectionObserver(entries => {
+    const groupCounts = new Map();
+
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      const group = target.parentElement;
+      const position = groupCounts.get(group) ?? 0;
+      groupCounts.set(group, position + 1);
+      target.style.setProperty('--reveal-delay', `${Math.min(position, 3) * 65}ms`);
+      target.classList.replace('reveal-pending', 'reveal-visible');
+      observer.unobserve(target);
+    }
+  }, { rootMargin: '0px 0px -32px 0px' });
+
+  const viewportHeight = document.documentElement.clientHeight;
+  const targets = [...document.querySelectorAll('[data-reveal]')].filter(
+    target => target.getBoundingClientRect().top >= viewportHeight
+  );
+
+  for (const target of targets) {
+    observer.observe(target);
+    target.classList.add('reveal-pending');
+  }
+}
+
 hydrateContent();
 setUpGallery();
 setUpMobileNavigation();
 applyLinks(buildLinks());
 observeNavigation();
+setUpScrollReveal();
 document.querySelector('#year').textContent = new Date().getFullYear();
 })();
