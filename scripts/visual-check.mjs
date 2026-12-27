@@ -3,15 +3,16 @@ import { spawn } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve, sep } from 'node:path';
+import { runInNewContext } from 'node:vm';
 
 const chrome = process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const fileMode = process.argv.includes('--file');
 const origin = fileMode ? new URL('../index.html', import.meta.url).href : 'http://127.0.0.1:8000';
-const expectedLinks = {
-  appbarber: (await readFile(new URL('../Documents/Links/link direcionamento para site appbarber.txt', import.meta.url), 'utf8')).trim(),
-  play: (await readFile(new URL('../Documents/Links/link direcionamento para playstore appbarber.txt', import.meta.url), 'utf8')).trim(),
-  apple: (await readFile(new URL('../Documents/Links/link direcionamento para apple store appbarber.txt', import.meta.url), 'utf8')).trim(),
-};
+const config = await readFile(new URL('../src/config.js', import.meta.url), 'utf8');
+const context = { window: {} };
+runInNewContext(config, context);
+const { bookingUrl, playUrl, appleUrl } = context.window.Maresias.business;
+const expectedLinks = { appbarber: bookingUrl, play: playUrl, apple: appleUrl };
 const profile = await mkdtemp(join(tmpdir(), 'maresias-visual-check-'));
 const browser = spawn(chrome, [
   '--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
@@ -97,15 +98,18 @@ try {
     const panel = document.querySelector('.map-panel');
     const search = new URL(panel.querySelector('[data-link="map"]').href);
     const route = new URL(panel.querySelector('[data-link="route"]').href);
-    const image = panel.querySelector('.map-image');
+    const frame = panel.querySelector('.map-frame');
+    const embed = new URL(frame.src);
     return {
-      imageLoaded: image.naturalWidth > 0,
+      embed: embed.origin === 'https://www.google.com' && embed.pathname === '/maps' &&
+        embed.searchParams.get('output') === 'embed' && embed.searchParams.get('q') === search.searchParams.get('query') &&
+        frame.loading === 'lazy' && !!frame.title && frame.getBoundingClientRect().height >= 280,
       search: search.origin === 'https://www.google.com' && search.pathname === '/maps/search/' && search.searchParams.get('api') === '1' && !!search.searchParams.get('query'),
       route: route.origin === 'https://www.google.com' && route.pathname === '/maps/dir/' && route.searchParams.get('api') === '1' && !!route.searchParams.get('destination'),
     };
   })()`);
   if (!Object.values(map).every(Boolean)) {
-    throw new Error(`Prévia ou links do mapa inválidos: ${JSON.stringify(map)}`);
+    throw new Error(`Incorporação ou links do mapa inválidos: ${JSON.stringify(map)}`);
   }
   console.log(JSON.stringify({ map }));
 } finally {

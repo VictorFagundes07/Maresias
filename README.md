@@ -14,14 +14,14 @@ Landing page estática em PT-BR baseada no protótipo **V6 Costa contínua** e n
 - `src/main.js`: sincronização dos cards com os dados, carrossel e navegação ativa.
 - `styles.css`: tokens visuais, layout contínuo e regras responsivas.
 - `assets/images`: 10 fotos fornecidas, convertidas para WebP por `scripts/optimize_images.py` (requer Pillow).
-- `assets/images/mapa-maresias.webp`: prévia estática com cartografia do [OpenStreetMap](https://www.openstreetmap.org/copyright). Os botões de localização e rota abrem o Google Maps.
+- A seção de contato incorpora o Google Maps. Mantenha a consulta do iframe alinhada ao endereço e ao botão de localização ao mudar o ponto da barbearia.
 - `assets/icons`: os três ícones originais adicionados ao Figma.
 - `assets/fonts`: Cinzel e Inter hospedadas localmente, com licenças OFL.
 - `_headers` e `vercel.json`: cabeçalhos de segurança para hospedagem estática compatível.
 
 O número de WhatsApp **(17) 99656-2457** foi lido na foto da fachada fornecida. O endereço **Av. Líbero de Almeida Silvares, 2448, Fernandópolis, SP** foi conferido em [listagem da Maresias Barbearia](https://www.planetabrasileiro.com/fernandopolis/barbearias) e no [perfil de um profissional da equipe](https://www.beautynailhairsalons.com/BR/Fernand%C3%B3polis/436777042844830/Adry-Barbeiro). Confirme se ambos continuam atuais antes da publicação. Preços e horários aparecem como *sob consulta*, pois não foram fornecidos.
 
-Após definir o domínio de produção, troque as URLs relativas de `og:image` e do campo `image` no JSON-LD em `index.html` por URLs absolutas. Se editar o JSON-LD, atualize seu hash SHA-256 na CSP de `_headers` e `vercel.json`.
+O [site público](https://victorfagundes07.github.io/Maresias/) usa o prefixo `/Maresias/` no GitHub Pages. Para adicionar uma página pública, inclua sua URL canônica em `sitemap.xml` e atualize o Mapa do site no rodapé da página inicial e da 404. Se mudar o endereço de publicação, atualize as URLs canônicas e de compartilhamento, o JSON-LD e os caminhos com prefixo em `404.html`. Se editar o JSON-LD, atualize seu hash SHA-256 na CSP de `_headers` e `vercel.json`.
 
 HTTPS e HSTS dependem de ativação no provedor de hospedagem. A política de cabeçalhos só vale quando o provedor aplica `_headers` ou `vercel.json`; `python -m http.server` não aplica esses arquivos.
 
